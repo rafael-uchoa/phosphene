@@ -1,0 +1,77 @@
+[package]
+name = "phosphene"
+version = "1.0.0"
+edition = "2024"
+rust-version = "1.89"
+description = "A place to get lost in, behind your eyelids."
+publish = false
+
+[features]
+# For whoever works on the game: pictures, measurements and sound files, all without a window.
+lab = []
+
+[lints.clippy]
+too_many_arguments = "allow"
+type_complexity = "allow"
+needless_range_loop = "allow"
+excessive_precision = "allow"
+collapsible_if = "allow"
+
+[dependencies]
+glam = { version = "0.30", features = ["bytemuck"] }
+bytemuck = { version = "1", features = ["derive"] }
+miniz_oxide = { version = "0.8", default-features = false, features = ["with-alloc"] }
+
+[dependencies.windows]
+version = "0.62"
+features = [
+  "Win32_Foundation",
+  "Win32_Graphics_Direct3D",
+  "Win32_Graphics_Direct3D_Fxc",
+  "Win32_Graphics_Direct3D11",
+  "Win32_Graphics_Dxgi",
+  "Win32_Graphics_Dxgi_Common",
+  "Win32_Graphics_Gdi",
+  "Win32_Media_Audio",
+  "Win32_Security",
+  "Win32_System_Com",
+  "Win32_System_Com_StructuredStorage",
+  "Win32_System_Console",
+  "Win32_System_LibraryLoader",
+  "Win32_System_Power",
+  "Win32_System_StationsAndDesktops",
+  "Win32_System_Threading",
+  "Win32_System_Variant",
+  "Win32_UI_HiDpi",
+  "Win32_UI_Input",
+  "Win32_UI_Input_KeyboardAndMouse",
+  "Win32_UI_Input_XboxController",
+  "Win32_UI_WindowsAndMessaging",
+]
+
+[build-dependencies.windows]
+version = "0.62"
+features = ["Win32_Graphics_Direct3D", "Win32_Graphics_Direct3D_Fxc"]
+
+[profile.dev]
+opt-level = 1
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+opt-level = 3
+
+# Quick to build and nearly as fast as release: used while working on the game.
+[profile.fast]
+inherits = "release"
+lto = "off"
+codegen-units = 64
+incremental = true
+opt-level = 2
+debug = "line-tables-only"
+strip = false
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+strip = true
